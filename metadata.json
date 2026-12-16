@@ -1,0 +1,6 @@
+{
+  "name": "Undangan Kita",
+  "description": "Aplikasi pembuat undangan digital serbaguna otomatis dengan AI, kolom penerima, undangan massal, dan ekspor siap cetak.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

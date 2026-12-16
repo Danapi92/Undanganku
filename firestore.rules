@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- DOMAIN VALIDATORS ---
+    function isValidInvitation(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 60 &&
+             data.subCategory is string && data.subCategory.size() >= 1 && data.subCategory.size() <= 80 &&
+             data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 60 &&
+             data.layoutMode in ['TWO_PAGE', 'SINGLE_PAGE', 'FOLDED'] &&
+             data.language in ['ID', 'JV'] &&
+             data.paperSize in ['A4', 'A5', 'A6', 'CARD', 'CUSTOM'] &&
+             data.customWidthMm is int && data.customWidthMm >= 50 && data.customWidthMm <= 500 &&
+             data.customHeightMm is int && data.customHeightMm >= 50 && data.customHeightMm <= 500 &&
+             data.recipientMode in ['SINGLE', 'BLANK', 'BATCH'] &&
+             data.recipientName is string && data.recipientName.size() <= 150 &&
+             data.recipientPrefix is string && data.recipientPrefix.size() <= 80 &&
+             data.recipientSuffix is string && data.recipientSuffix.size() <= 80 &&
+             data.hostFamilyName is string && data.hostFamilyName.size() <= 150 &&
+             data.honoredPersonName is string && data.honoredPersonName.size() <= 150 &&
+             data.binBinti is string && data.binBinti.size() <= 100 &&
+             data.tahlilDayLabel is string && data.tahlilDayLabel.size() <= 60 &&
+             data.eventDateText is string && data.eventDateText.size() <= 100 &&
+             data.eventTimeText is string && data.eventTimeText.size() <= 80 &&
+             (!('eventAgendaText' in data.keys()) || (data.eventAgendaText is string && data.eventAgendaText.size() <= 200)) &&
+             data.venueName is string && data.venueName.size() <= 150 &&
+             data.venueAddress is string && data.venueAddress.size() <= 300 &&
+             data.arabicOpening is string && data.arabicOpening.size() <= 300 &&
+             data.arabicQuote is string && data.arabicQuote.size() <= 400 &&
+             data.openingGreeting is string && data.openingGreeting.size() <= 250 &&
+             data.bodyText is string && data.bodyText.size() <= 2000 &&
+             data.prayerText is string && data.prayerText.size() <= 1500 &&
+             data.closingText is string && data.closingText.size() <= 500 &&
+             data.additionalNotes is string && data.additionalNotes.size() <= 500 &&
+             data.bgColorHex is string && data.bgColorHex.size() <= 16 &&
+             data.accentColorHex is string && data.accentColorHex.size() <= 16 &&
+             data.fontStyle is string && data.fontStyle.size() <= 40 &&
+             data.fontScale is number && data.fontScale >= 0.5 && data.fontScale <= 2.0 &&
+             data.ornamentStyle is string && data.ornamentStyle.size() <= 40 &&
+             data.frameStyle is string && data.frameStyle.size() <= 40 &&
+             data.textAlign is string && data.textAlign.size() <= 20 &&
+             data.photoUri is string && data.photoUri.size() <= 1000 &&
+             data.photoPlacement is string && data.photoPlacement.size() <= 30 &&
+             data.photoScale is number && data.photoScale >= 0.4 && data.photoScale <= 2.5 &&
+             data.photoShape is string && data.photoShape.size() <= 30 &&
+             data.batchRecipients is list && data.batchRecipients.size() <= 200 &&
+             (data.batchRecipients.size() == 0 || data.batchRecipients[0] is string) &&
+             data.exportCount is int && data.exportCount >= 0 && data.exportCount <= 100000 &&
+             data.lastExportFormat is string && data.lastExportFormat.size() <= 40;
+    }
+
+    function isValidRecipientList(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.description is string && data.description.size() <= 250 &&
+             data.recipients is list && data.recipients.size() <= 200 &&
+             (data.recipients.size() == 0 || data.recipients[0] is string);
+    }
+
+    function isValidFavorite(data, templateId) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.templateId is string && data.templateId == templateId &&
+             data.templateId.size() >= 1 && data.templateId.size() <= 60;
+    }
+
+    // --- USER SCOPED SUBCOLLECTIONS ---
+    match /users/{userId}/invitations/{invitationId} {
+      allow get: if isOwner(userId) && isValidId(invitationId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(invitationId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'categoryId', 'subCategory', 'templateId',
+                         'layoutMode', 'language', 'paperSize', 'customWidthMm', 'customHeightMm',
+                         'recipientMode', 'recipientName', 'recipientPrefix', 'recipientSuffix',
+                         'hostFamilyName', 'honoredPersonName', 'binBinti', 'tahlilDayLabel',
+                         'eventDateText', 'eventTimeText', 'venueName', 'venueAddress',
+                         'arabicOpening', 'arabicQuote', 'openingGreeting', 'bodyText',
+                         'prayerText', 'closingText', 'additionalNotes',
+                         'bgColorHex', 'accentColorHex', 'fontStyle', 'fontScale',
+                         'ornamentStyle', 'frameStyle', 'textAlign',
+                         'photoUri', 'photoPlacement', 'photoScale', 'photoShape',
+                         'batchRecipients', 'exportCount', 'lastExportFormat',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'categoryId', 'subCategory', 'templateId',
+                         'layoutMode', 'language', 'paperSize', 'customWidthMm', 'customHeightMm',
+                         'recipientMode', 'recipientName', 'recipientPrefix', 'recipientSuffix',
+                         'hostFamilyName', 'honoredPersonName', 'binBinti', 'tahlilDayLabel',
+                         'eventDateText', 'eventTimeText', 'eventAgendaText', 'venueName', 'venueAddress',
+                         'arabicOpening', 'arabicQuote', 'openingGreeting', 'bodyText',
+                         'prayerText', 'closingText', 'additionalNotes',
+                         'bgColorHex', 'accentColorHex', 'fontStyle', 'fontScale',
+                         'ornamentStyle', 'frameStyle', 'textAlign',
+                         'photoUri', 'photoPlacement', 'photoScale', 'photoShape',
+                         'batchRecipients', 'exportCount', 'lastExportFormat',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidInvitation(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(invitationId) &&
+                       isValidInvitation(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'categoryId', 'subCategory', 'templateId',
+                         'layoutMode', 'language', 'paperSize', 'customWidthMm', 'customHeightMm',
+                         'recipientMode', 'recipientName', 'recipientPrefix', 'recipientSuffix',
+                         'hostFamilyName', 'honoredPersonName', 'binBinti', 'tahlilDayLabel',
+                         'eventDateText', 'eventTimeText', 'eventAgendaText', 'venueName', 'venueAddress',
+                         'arabicOpening', 'arabicQuote', 'openingGreeting', 'bodyText',
+                         'prayerText', 'closingText', 'additionalNotes',
+                         'bgColorHex', 'accentColorHex', 'fontStyle', 'fontScale',
+                         'ornamentStyle', 'frameStyle', 'textAlign',
+                         'photoUri', 'photoPlacement', 'photoScale', 'photoShape',
+                         'batchRecipients', 'exportCount', 'lastExportFormat',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(invitationId);
+    }
+
+    match /users/{userId}/recipientLists/{listId} {
+      allow get: if isOwner(userId) && isValidId(listId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(listId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'description', 'recipients', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'description', 'recipients', 'createdAt', 'updatedAt']) &&
+                       isValidRecipientList(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(listId) &&
+                       isValidRecipientList(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'recipients', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(listId);
+    }
+
+    match /users/{userId}/favorites/{templateId} {
+      allow get: if isOwner(userId) && isValidId(templateId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(templateId) &&
+                       incoming().keys().hasAll(['userId', 'templateId', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'templateId', 'createdAt']) &&
+                       isValidFavorite(incoming(), templateId) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(templateId);
+    }
+  }
+}

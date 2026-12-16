@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "InvitationProject": {
+      "title": "InvitationProject",
+      "description": "User-authored digital & print-ready invitation project with recipient box, layout, AI copy, and batch recipient list.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Project title displayed in My Invitations" },
+        "categoryId": { "type": "string", "description": "Main category key (TAHLIL, SYUKURAN, KHITAN, PERNIKAHAN, KELUARGA, CUSTOM)" },
+        "subCategory": { "type": "string", "description": "Specific event type (e.g., Tahlil 100 Hari, Syukuran Rumah Baru)" },
+        "templateId": { "type": "string", "description": "Selected template identifier" },
+        "layoutMode": { "type": "string", "enum": ["TWO_PAGE", "SINGLE_PAGE", "FOLDED"] },
+        "language": { "type": "string", "enum": ["ID", "JV"] },
+        "paperSize": { "type": "string", "enum": ["A4", "A5", "A6", "CARD", "CUSTOM"] },
+        "customWidthMm": { "type": "integer", "description": "Custom paper width in millimeters" },
+        "customHeightMm": { "type": "integer", "description": "Custom paper height in millimeters" },
+        "recipientMode": { "type": "string", "enum": ["SINGLE", "BLANK", "BATCH"] },
+        "recipientName": { "type": "string", "description": "Primary recipient name inside the invitation recipient box" },
+        "recipientPrefix": { "type": "string", "description": "Addressing prefix e.g. Kepada Yth. Bapak/Ibu/Saudara/i:" },
+        "recipientSuffix": { "type": "string", "description": "Addressing suffix e.g. Di Tempat" },
+        "hostFamilyName": { "type": "string", "description": "Inviting family or host name" },
+        "honoredPersonName": { "type": "string", "description": "Honored person or deceased name (Almarhum/Almarhumah)" },
+        "binBinti": { "type": "string", "description": "Bin/Binti parent lineage for Tahlil or Aqiqah" },
+        "tahlilDayLabel": { "type": "string", "description": "Memorial day milestone e.g. 100 Hari" },
+        "eventDateText": { "type": "string", "description": "Formatted event day and date" },
+        "eventTimeText": { "type": "string", "description": "Event time e.g. 19.00 WIB - Selesai" },
+        "eventAgendaText": { "type": "string", "description": "Optional agenda line rendered as Acara : ... in the schedule block" },
+        "venueName": { "type": "string", "description": "Venue or home name" },
+        "venueAddress": { "type": "string", "description": "Complete street address" },
+        "arabicOpening": { "type": "string", "description": "Arabic Basmalah or opening calligraphy" },
+        "arabicQuote": { "type": "string", "description": "Arabic Istirja or prayer line when applicable" },
+        "openingGreeting": { "type": "string", "description": "Opening salutation" },
+        "bodyText": { "type": "string", "description": "Main invitation message" },
+        "prayerText": { "type": "string", "description": "Closing prayer or wish" },
+        "closingText": { "type": "string", "description": "Thank you and closing salutation" },
+        "additionalNotes": { "type": "string", "description": "Extra notes for guests" },
+        "bgColorHex": { "type": "string", "description": "Background hex color" },
+        "accentColorHex": { "type": "string", "description": "Accent gold/border hex color" },
+        "fontStyle": { "type": "string", "description": "Typography family key" },
+        "fontScale": { "type": "number", "description": "Typography scale multiplier" },
+        "ornamentStyle": { "type": "string", "description": "Corner and header ornament motif key" },
+        "frameStyle": { "type": "string", "description": "Border frame style key" },
+        "textAlign": { "type": "string", "description": "Text alignment key" },
+        "photoUri": { "type": "string", "description": "Optional local photo URI" },
+        "photoPlacement": { "type": "string", "description": "Photo placement on invitation" },
+        "photoScale": { "type": "number", "description": "Photo scale multiplier" },
+        "photoShape": { "type": "string", "description": "Photo crop frame shape" },
+        "batchRecipients": { "type": "array", "description": "Up to 200 recipient names for batch PDF/print" },
+        "exportCount": { "type": "integer", "description": "Count of exports/prints performed" },
+        "lastExportFormat": { "type": "string", "description": "Last exported format e.g. PDF, PNG, JPG, PRINT" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())" }
+      },
+      "required": [
+        "userId", "title", "categoryId", "subCategory", "templateId",
+        "layoutMode", "language", "paperSize", "customWidthMm", "customHeightMm",
+        "recipientMode", "recipientName", "recipientPrefix", "recipientSuffix",
+        "hostFamilyName", "honoredPersonName", "binBinti", "tahlilDayLabel",
+        "eventDateText", "eventTimeText", "venueName", "venueAddress",
+        "arabicOpening", "arabicQuote", "openingGreeting", "bodyText",
+        "prayerText", "closingText", "additionalNotes",
+        "bgColorHex", "accentColorHex", "fontStyle", "fontScale",
+        "ornamentStyle", "frameStyle", "textAlign",
+        "photoUri", "photoPlacement", "photoScale", "photoShape",
+        "batchRecipients", "exportCount", "lastExportFormat",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "RecipientList": {
+      "title": "RecipientList",
+      "description": "Reusable named batch recipient list for mass invitations.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "name": { "type": "string", "description": "List title e.g. Warga RT 05" },
+        "description": { "type": "string", "description": "Short list description" },
+        "recipients": { "type": "array", "description": "Up to 200 recipient names" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "name", "description", "recipients", "createdAt", "updatedAt"]
+    },
+    "FavoriteTemplate": {
+      "title": "FavoriteTemplate",
+      "description": "Bookmarked invitation template ID for quick access.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "templateId": { "type": "string", "description": "Template identifier" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["userId", "templateId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/InvitationProject" },
+      "description": "User-owned saved invitation projects and export history"
+    },
+    "/users/{userId}/recipientLists/{listId}": {
+      "schema": { "$ref": "#/entities/RecipientList" },
+      "description": "User-owned reusable recipient lists for batch invitation generation"
+    },
+    "/users/{userId}/favorites/{templateId}": {
+      "schema": { "$ref": "#/entities/FavoriteTemplate" },
+      "description": "User-owned favorite invitation templates"
+    }
+  }
+}
